@@ -1,0 +1,19 @@
+name: keep-warm
+# Тримає Payload CMS (Vercel serverless) "теплою", щоб не було затримки
+# прокидання при першому відкритті блогу.
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # кожні ~10 хвилин
+  workflow_dispatch:          # можна запустити вручну
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping CMS API
+        run: |
+          for url in \
+            "https://intexbeta-cms.vercel.app/api/articles?limit=1" \
+            "https://intexbeta-cms.vercel.app/api/categories?limit=1"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$url")
+            echo "$url -> $code"
+          done
